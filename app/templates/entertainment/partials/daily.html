@@ -1,0 +1,10 @@
+<section id="entertainment" class="entertainment-panel" aria-labelledby="entertainment-title">
+  <div class="section-heading compact-heading"><div><p class="eyebrow">Развлекательное</p><h2 id="entertainment-title">На каждый день</h2></div></div>
+  <div class="daily-copy"><p class="daily-caption">Небольшой ориентир</p><p class="horoscope-text">{{ daily.horoscope }}</p><p class="affirmation-text">«{{ daily.affirmation }}»</p></div>
+  <div class="entertainment-actions">{% if tarot %}<div class="tarot-result"><span class="tarot-mark" aria-hidden="true">✧</span><div><small>Карта дня</small><h3>{{ tarot[1] }}</h3><p>{{ tarot[2] }}</p></div></div>{% else %}
+    <form method="post" action="/entertainment/tarot" data-fragment-form data-fragment-target="entertainment"><input type="hidden" name="csrf_token" value="{{ csrf_tarot }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="button button-primary full-button" type="submit">Вытянуть карту Таро</button></form>{% endif %}
+    <form method="post" action="/entertainment/dice" data-fragment-form data-fragment-target="entertainment"><input type="hidden" name="csrf_token" value="{{ csrf_dice }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="button button-quiet full-button" type="submit">Бросить кубик</button></form>
+  </div>
+  {% if dice %}<div class="dice-history" aria-live="polite"><p>Результаты за день</p><ol>{% for roll in dice %}<li aria-label="Результат {{ roll.value }}">{{ roll.value }}</li>{% endfor %}</ol></div>{% endif %}
+  <p class="entertainment-note">Гороскоп, карта и установка — только для развлечения.</p>
+</section>

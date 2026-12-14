@@ -1,0 +1,7 @@
+<section id="note-panel" class="note-section" aria-labelledby="note-title">
+  <div class="subsection-heading"><h3 id="note-title">Заметка дня</h3></div>
+  <form method="post" action="/notes" class="note-form" data-fragment-form data-fragment-target="note-panel"><input type="hidden" name="csrf_token" value="{{ csrf_note }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+    <label class="visually-hidden" for="daily-note">Заметка на {{ selected_label }}</label><textarea id="daily-note" name="text" rows="3" maxlength="5000" placeholder="О чём хочется помнить?">{{ note.text if note else '' }}</textarea>
+    <button class="button button-quiet button-small" type="submit">Сохранить заметку</button>
+  </form>
+</section>

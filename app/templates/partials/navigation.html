@@ -1,0 +1,9 @@
+<header class="topbar">
+  <a class="wordmark" href="/calendar">Личный календарь</a>
+  <nav class="primary-nav" aria-label="Основная навигация">
+    <a class="nav-link is-active" href="#calendar">Календарь</a><a class="nav-link" href="#habits">Привычки</a><a class="nav-link" href="#news">Новости</a>
+  </nav>
+  <div class="account-actions"><a class="nav-link profile-link" href="/profile">Профиль</a>
+    <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_logout }}"><button class="logout-button" type="submit">Выйти</button></form>
+  </div>
+</header>

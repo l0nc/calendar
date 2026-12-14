@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Профиль — Личный календарь{% endblock %}
+{% block body %}
+<main class="page-shell narrow-page">
+  <header class="topbar">
+    <a class="wordmark" href="/calendar">Личный календарь</a>
+    <a class="nav-link" href="/calendar">К календарю</a>
+  </header>
+  <section class="form-page">
+    <p class="eyebrow">Настройки аккаунта</p>
+    <h1>Профиль</h1>
+    <p class="muted-copy">Эти данные помогают подстроить календарь и подборку новостей под вас.</p>
+    {% if error %}<p class="form-alert" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/profile" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Отображаемое имя<input name="display_name" value="{{ profile.display_name if profile else '' }}" maxlength="80" autocomplete="name"></label>
+      <label>Дата рождения<input name="birth_date" type="date" value="{{ profile.birth_date.isoformat() if profile and profile.birth_date else '' }}"></label>
+      <label>Часовой пояс
+        <select name="timezone_name">
+          {% for zone in timezone_options %}<option value="{{ zone }}" {% if profile and profile.timezone_name == zone %}selected{% endif %}>{{ zone }}</option>{% endfor %}
+        </select>
+      </label>
+      <fieldset class="interest-fieldset"><legend>Интересы</legend>
+        <div class="interest-options">{% for category in categories %}<label class="check-option"><input type="checkbox" name="categories" value="{{ category }}" {% if category in interests %}checked{% endif %}><span>{{ category }}</span></label>{% endfor %}</div>
+      </fieldset>
+      <label>Другие интересы<input name="custom_interests" value="{{ custom_interests }}" placeholder="Архитектура, садоводство" maxlength="500"><small>Перечислите через запятую</small></label>
+      <button class="button button-primary" type="submit">Сохранить профиль</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

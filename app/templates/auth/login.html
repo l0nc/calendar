@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вход — Личный календарь{% endblock %}
+{% block body %}
+<main class="auth-layout">
+  <a class="wordmark auth-mark" href="/">Личный календарь</a>
+  <section class="auth-panel" aria-labelledby="page-title">
+    <p class="eyebrow">Рады видеть вас снова</p>
+    <h1 id="page-title">Войти</h1>
+    <p class="muted-copy">Откройте свой календарь и планы.</p>
+    {% if error %}<p class="form-alert" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/login" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>Имя пользователя<input name="username" autocomplete="username" minlength="3" maxlength="32" required></label>
+      <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-primary" type="submit">Войти в календарь</button>
+    </form>
+    <p class="auth-switch">Впервые здесь? <a href="/register">Создать аккаунт</a></p>
+  </section>
+</main>
+{% endblock %}

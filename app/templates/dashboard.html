@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ selected_label }} — Личный календарь{% endblock %}
+{% block body %}
+<div class="app-shell">
+  {% include "partials/navigation.html" %}
+  <main class="dashboard-grid">
+    <div id="interaction-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+    <div class="main-column">
+      {% if notice %}<p class="notice-banner" role="status">{{ notice }}</p>{% endif %}
+      {% if error %}<p class="form-alert" role="alert">{{ error }}</p>{% endif %}
+      <section id="calendar" class="calendar-section">
+        <div class="section-heading calendar-heading">
+          <div><p class="eyebrow">Ваш день, в удобном ритме</p><h1>{{ month_label }}</h1></div>
+          <div class="month-controls" aria-label="Переход между месяцами">
+            <a class="icon-button" href="/calendar?date={{ previous_month }}-01#calendar" aria-label="Предыдущий месяц">‹</a>
+            <a class="button button-quiet today-button" href="/calendar?date={{ today.isoformat() }}#calendar">Сегодня</a>
+            <a class="icon-button" href="/calendar?date={{ next_month }}-01#calendar" aria-label="Следующий месяц">›</a>
+          </div>
+        </div>
+        <div class="calendar-grid" role="grid" aria-label="Календарь на {{ month_label }}">
+          {% for weekday in weekdays %}<div class="weekday" role="columnheader">{{ weekday }}</div>{% endfor %}
+          {% for week in calendar.weeks %}{% for cell in week %}
+            <a role="gridcell" class="calendar-cell {% if not cell.is_current_month %}outside-month{% endif %} {% if cell.is_selected %}is-selected{% endif %} {% if cell.local_date == today %}is-today{% endif %}"
+               href="/calendar?date={{ cell.local_date.isoformat() }}#calendar" aria-current="{% if cell.is_selected %}date{% else %}false{% endif %}"
+               aria-label="{{ cell.local_date.day }} {{ months_genitive[cell.local_date.month - 1] }}{% if cell.events %}, событий: {{ cell.events|length }}{% endif %}">
+              <span class="day-number">{{ cell.local_date.day }}</span>
+              {% if cell.events %}<span class="event-dots" aria-hidden="true">{% for event in cell.events[:3] %}<i class="event-dot event-dot-{{ loop.index }}"></i>{% endfor %}</span>{% endif %}
+            </a>
+          {% endfor %}{% endfor %}
+        </div>
+      </section>
+      <section class="day-section" aria-labelledby="selected-day-title">
+        <div class="day-intro"><div><p class="eyebrow">Выбранная дата</p><h2 id="selected-day-title">{{ selected_label }}</h2></div>
+          <div class="profile-summary">{% if profile and profile.display_name %}<span>{{ profile.display_name }}</span>{% else %}<span>@{{ user.username }}</span>{% endif %}{% if age %}<small>{{ age }} лет{% if zodiac %} · {{ zodiac }}{% endif %}</small>{% endif %}</div>
+        </div>
+        {% include "calendar/partials/events.html" %}
+        {% include "habits/partials/list.html" %}
+        {% include "calendar/partials/note.html" %}
+      </section>
+    </div>
+    <aside class="side-column" aria-label="Новости и ежедневные функции">
+      {% include "news/partials/list.html" %}
+      {% include "entertainment/partials/daily.html" %}
+    </aside>
+  </main>
+  <footer class="app-footer"><span>Часовой пояс: {{ timezone_name }}</span><span>Новости приходят из RSS-лент источников.</span></footer>
+</div>
+{% endblock %}

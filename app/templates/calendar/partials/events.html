@@ -1,0 +1,25 @@
+<section id="events-panel" class="day-column" aria-labelledby="events-title">
+  <div class="subsection-heading"><h3 id="events-title">План на день</h3></div>
+  {% if events %}<ul class="event-list">{% for item in events %}
+    <li class="event-item"><span class="event-time">{{ item.time_label }}{% if item.end_label %}<small>до {{ item.end_label }}</small>{% endif %}</span><span class="event-marker"></span>
+      <div class="event-copy"><strong>{{ item.event.title }}</strong>{% if item.event.description %}<p>{{ item.event.description }}</p>{% endif %}</div>
+      <details class="row-actions"><summary aria-label="Действия с событием {{ item.event.title }}">⋯</summary><div class="row-action-panel">
+        <details><summary>Изменить</summary><form method="post" action="/events/{{ item.event.id }}/edit" class="compact-form" data-fragment-form data-fragment-target="events-panel">
+          <input type="hidden" name="csrf_token" value="{{ csrf_event_edit[item.event.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+          <label>Название<input name="title" value="{{ item.event.title }}" maxlength="120" required></label><label>Описание<textarea name="description" rows="2" maxlength="4000">{{ item.event.description }}</textarea></label>
+          <label class="check-option"><input type="checkbox" name="all_day" {% if item.event.all_day %}checked{% endif %}><span>Весь день</span></label>
+          <label>Начало<input type="datetime-local" name="start_local" value="{{ item.start_input }}"></label><label>Окончание<input type="datetime-local" name="end_local" value="{{ item.end_input }}"></label>
+          <button class="button button-primary button-small" type="submit">Сохранить</button>
+        </form></details>
+        <form method="post" action="/events/{{ item.event.id }}/delete" data-confirm="Удалить событие?" data-fragment-form data-fragment-target="events-panel"><input type="hidden" name="csrf_token" value="{{ csrf_event_delete[item.event.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="text-action danger-text" type="submit">Удалить</button></form>
+      </div></details>
+    </li>{% endfor %}</ul>{% else %}<p class="empty-copy">На этот день событий пока нет.</p>{% endif %}
+  <details class="composer"><summary class="button button-primary add-event-button">+ <span>Добавить событие</span></summary>
+    <form method="post" action="/events" class="form-stack composer-form" data-fragment-form data-fragment-target="events-panel"><input type="hidden" name="csrf_token" value="{{ csrf_event_create }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+      <label>Название<input name="title" maxlength="120" required placeholder="Например, встреча с командой"></label><label>Описание<textarea name="description" rows="2" maxlength="4000"></textarea></label>
+      <label class="check-option"><input type="checkbox" name="all_day"><span>Событие на весь день</span></label>
+      <div class="time-pair"><label>Начало<input type="datetime-local" name="start_local"></label><label>Окончание<input type="datetime-local" name="end_local"></label></div>
+      <button class="button button-primary button-small" type="submit">Сохранить событие</button>
+    </form>
+  </details>
+</section>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Колода Таро — Личный календарь{% endblock %}
+{% block body %}
+<div class="app-shell">
+  {% include "partials/navigation.html" %}
+  <main class="tarot-page">
+    <header class="tarot-intro">
+      <p class="eyebrow">Колода из 78 карт</p>
+      <h1>Таро</h1>
+      <p class="muted-copy">Иллюстрации и краткие трактовки каждой карты. Выберите карту, чтобы прочитать значения прямого и перевёрнутого положения.</p>
+    </header>
+
+    <form class="tarot-filters" action="/tarot" method="get">
+      <input type="hidden" name="day" value="{{ selected_date.isoformat() }}">
+      <div class="tarot-filter tarot-search">
+        <label for="tarot-query">Поиск по названию и трактовке</label>
+        <input id="tarot-query" name="q" type="search" value="{{ query }}" maxlength="80" autocomplete="off">
+      </div>
+      <div class="tarot-filter">
+        <label for="tarot-arcana">Аркан</label>
+        <select id="tarot-arcana" name="arcana">
+          <option value="" {% if not selected_arcana %}selected{% endif %}>Все карты</option>
+          <option value="major" {% if selected_arcana == "major" %}selected{% endif %}>Старшие арканы</option>
+          <option value="minor" {% if selected_arcana == "minor" %}selected{% endif %}>Младшие арканы</option>
+        </select>
+      </div>
+      <div class="tarot-filter">
+        <label for="tarot-suit">Масть</label>
+        <select id="tarot-suit" name="suit">
+          <option value="" {% if not selected_suit %}selected{% endif %}>Все масти</option>
+          {% for suit_name in suits %}<option value="{{ suit_name }}" {% if selected_suit == suit_name %}selected{% endif %}>{{ suit_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="tarot-filter-actions">
+        <button class="button button-primary" type="submit">Показать карты</button>
+        {% if query or selected_arcana or selected_suit %}<a class="text-link tarot-reset" href="/tarot?day={{ selected_date.isoformat() }}">Сбросить</a>{% endif %}
+      </div>
+    </form>
+
+    <p class="tarot-count" role="status">Показано {{ cards|length }} из {{ total_cards }} карт</p>
+    {% if cards %}
+      <section class="tarot-grid" aria-label="Карты Таро">
+        {% for card in cards %}
+          <a class="tarot-card" href="/tarot/{{ card.id }}?day={{ selected_date.isoformat() }}">
+            <span class="tarot-card-image"><img src="{{ card.image_url }}" alt="Карта Таро «{{ card.name }}»" width="848" height="1264" loading="lazy"></span>
+            <span class="tarot-card-meta">{{ card.arcana_label }}{% if card.suit %} · {{ card.suit }}{% endif %}</span>
+            <span class="tarot-card-name">{{ card.name }}</span>
+          </a>
+        {% endfor %}
+      </section>
+    {% else %}
+      <section class="tarot-empty" aria-live="polite">
+        <h2>Карты не найдены</h2>
+        <p>Измените запрос или сбросьте фильтры, чтобы увидеть всю колоду.</p>
+        <a class="button button-quiet" href="/tarot?day={{ selected_date.isoformat() }}">Сбросить фильтры</a>
+      </section>
+    {% endif %}
+
+    <footer class="tarot-credit">
+      <p>Иллюстрации: <a href="https://github.com/reginanka/tarot-cards" target="_blank" rel="noopener noreferrer">Tarot Cards WebP Collection by Gearberry</a>, лицензия <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Изображения включены в проект; трактовки переведены с украинского и адаптированы на русский.</p>
+      <p class="entertainment-note">Трактовки Таро приведены только для развлечения и не являются предсказанием или советом.</p>
+    </footer>
+  </main>
+  <footer class="app-footer"><span>Колода хранится локально в проекте.</span><span>Описания доступны на русском языке.</span></footer>
+</div>
+{% endblock %}

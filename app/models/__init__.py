@@ -10,3 +10,5 @@ __all__ = [
     "NewsArticle", "NewsFeedback", "NewsSourceState", "Profile", "TarotDraw",
     "User", "UserInterest",
 ]
+
+from app.models.goal import Goal

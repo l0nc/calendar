@@ -101,6 +101,7 @@ def build_dashboard_context(
     }
     return {
         "user": user, "profile": profile, "age": age, "zodiac": zodiac, "interests": interests,
+        "active_page": "calendar",
         "timezone_name": timezone_name, "selected_date": selected, "selected_label": selected_label,
         "calendar": month_view, "month_label": current_label, "previous_month": f"{previous_year:04d}-{previous_month:02d}",
         "next_month": f"{next_year:04d}-{next_month:02d}", "today": local_now,
@@ -114,7 +115,6 @@ def build_dashboard_context(
         "csrf_event_create": make_token("event-create", user.id), "csrf_note": make_token("daily-note", user.id),
         "csrf_habit_create": make_token("habit-create", user.id), "csrf_news_refresh": make_token("news-refresh", user.id),
         "csrf_news_reset": make_token("news-reset", user.id), "csrf_tarot": make_token("tarot-draw", user.id),
-        "csrf_dice": make_token("dice-roll", user.id),
         "csrf_event_edit": {item["event"].id: make_token(f"event-edit:{item['event'].id}", user.id) for item in event_cards},
         "csrf_event_delete": {item["event"].id: make_token(f"event-delete:{item['event'].id}", user.id) for item in event_cards},
         "csrf_habit_edit": {habit.id: make_token(f"habit-edit:{habit.id}", user.id) for habit in habits},

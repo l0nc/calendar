@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Игральная кость: Личный календарь{% endblock %}
+{% block head_extra %}
+  <link rel="stylesheet" href="{{ url_for('static', path='/css/dice.css') }}?v=20261215-2">
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }}
+  </script>
+{% endblock %}
+{% block body_attributes %} class="dice-theme"{% endblock %}
+{% block body %}
+<div class="app-shell">
+  {% include "partials/navigation.html" %}
+  <main class="dice-page" data-dice-page data-model-url="{{ url_for('static', path='/models/dice.glb') }}" data-initial-result="{{ latest_dice.value if latest_dice else '' }}">
+    <header class="dice-heading">
+      <h1>Бросьте <span>кубик</span></h1>
+      <p class="dice-intro">Один бросок, шесть возможных результатов. Все они сохраняются в вашем календаре.</p>
+    </header>
+
+    <div class="dice-layout">
+      <section class="dice-visual" aria-label="Анимированная игральная кость">
+        <div class="dice-stage">
+          <canvas id="dice-canvas" aria-hidden="true"></canvas>
+          <p id="dice-model-state" class="dice-model-state" role="status" aria-live="polite">Загружаем модель…</p>
+        </div>
+        <p class="dice-stage-caption">Грань после остановки показывает результат броска</p>
+      </section>
+
+      <aside class="dice-details">
+        <section class="dice-result-block" id="dice-result" aria-labelledby="dice-result-title">
+          <p class="dice-result-label" id="dice-result-title">Последний результат</p>
+          <strong class="dice-result-value" id="dice-result-value" aria-live="polite" aria-atomic="true">{{ latest_dice.value if latest_dice else "–" }}</strong>
+          <p class="dice-result-date">{{ selected_date.strftime("%d.%m.%Y") }}</p>
+        </section>
+
+      </aside>
+    </div>
+
+    <div class="dice-action">
+      <form class="dice-roll-form" method="post" action="/entertainment/dice" data-dice-roll>
+        <input type="hidden" name="csrf_token" value="{{ csrf_dice }}">
+        <input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+        <input type="hidden" name="source" value="dice-page">
+        <button class="button button-primary dice-roll-button" type="submit">Бросить кубик <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      </form>
+      <p id="dice-feedback" class="dice-feedback" role="status" aria-live="polite" aria-atomic="true">{% if latest_dice %}Последний бросок сохранён.{% else %}В этот день бросков пока нет.{% endif %}</p>
+    </div>
+
+    <section class="dice-history" aria-labelledby="dice-history-title">
+      <div class="dice-history-top">
+        <div><h2 id="dice-history-title">История бросков <span id="dice-history-count">{{ dice_history|length }}</span></h2><p>Результаты за выбранный день</p></div>
+        <form class="dice-date-form" method="get" action="/dice">
+          <label for="dice-day">Дата</label>
+          <div class="dice-date-controls"><input id="dice-day" type="date" name="day" value="{{ selected_date.isoformat() }}"><button class="button button-quiet" type="submit">Показать</button></div>
+        </form>
+      </div>
+      <ol class="dice-history-list" id="dice-history-list">
+        {% for roll in dice_history %}<li><span>Бросок</span><strong>{{ roll.value }}</strong><time>{{ roll.time }}</time></li>{% else %}<li class="dice-history-empty">Пока пусто. Бросьте кубик, чтобы увидеть первый результат.</li>{% endfor %}
+      </ol>
+    </section>
+  </main>
+  <footer class="app-footer"><span>Броски носят развлекательный характер.</span><span>История хранится отдельно для каждого аккаунта.</span></footer>
+</div>
+<script type="module" src="{{ url_for('static', path='/js/dice.js') }}?v=20261215-2"></script>
+{% endblock %}

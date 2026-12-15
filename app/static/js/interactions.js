@@ -1,8 +1,35 @@
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  const openButton = event.target.closest("[data-dialog-open]");
+  if (openButton) {
+    const dialog = document.getElementById(openButton.dataset.dialogOpen);
+    if (dialog instanceof HTMLDialogElement && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector("[autofocus]")?.focus({ preventScroll: true });
+    }
+    return;
+  }
+
+  const closeButton = event.target.closest("[data-dialog-close]");
+  if (closeButton) {
+    const dialog = closeButton.closest("dialog");
+    if (dialog instanceof HTMLDialogElement && dialog.open) dialog.close();
+    return;
+  }
+
+  if (event.target instanceof HTMLDialogElement && event.target.hasAttribute("data-dialog-backdrop-close")) {
+    const panel = event.target.querySelector(".dialog-panel");
+    if (panel && !panel.contains(event.target)) event.target.close();
+  }
+});
+
 document.addEventListener("submit", (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
 
-  const confirmation = form.dataset.confirm;
+  const submitter = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
+  const confirmation = submitter?.dataset.confirm || form.dataset.confirm;
   if (confirmation && !window.confirm(confirmation)) {
     event.preventDefault();
     return;
@@ -14,7 +41,6 @@ document.addEventListener("submit", (event) => {
   const targetId = form.dataset.fragmentTarget;
   const target = targetId ? document.getElementById(targetId) : null;
   const status = document.getElementById("interaction-status");
-  const submitter = event.submitter instanceof HTMLButtonElement ? event.submitter : null;
   if (!target) {
     form.submit();
     return;
@@ -46,6 +72,7 @@ document.addEventListener("submit", (event) => {
       return;
     }
 
+    target.querySelector("dialog[open]")?.close();
     target.replaceWith(replacement);
     document.querySelectorAll(".form-alert, .notice-banner").forEach((message) => message.remove());
     const currentUrl = new URL(window.location.href);

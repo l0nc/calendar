@@ -5,12 +5,16 @@
   {% include "partials/navigation.html" %}
   <main class="dashboard-grid">
     <div id="interaction-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+    <header class="dashboard-intro">
+      <h1>Ваш <span>календарь</span></h1>
+      <p>Планы, привычки и всё важное для каждого дня.</p>
+    </header>
     <div class="main-column">
       {% if notice %}<p class="notice-banner" role="status">{{ notice }}</p>{% endif %}
       {% if error %}<p class="form-alert" role="alert">{{ error }}</p>{% endif %}
       <section id="calendar" class="calendar-section">
         <div class="section-heading calendar-heading">
-          <div><p class="eyebrow">Ваш день, в удобном ритме</p><h1>{{ month_label }}</h1></div>
+          <div><p class="calendar-caption">Календарь</p><h2>{{ month_label }}</h2></div>
           <div class="month-controls" aria-label="Переход между месяцами">
             <a class="icon-button" href="/calendar?date={{ previous_month }}-01#calendar" aria-label="Предыдущий месяц">‹</a>
             <a class="button button-quiet today-button" href="/calendar?date={{ today.isoformat() }}#calendar">Сегодня</a>
@@ -29,19 +33,17 @@
           {% endfor %}{% endfor %}
         </div>
       </section>
+    </div>
       <section class="day-section" aria-labelledby="selected-day-title">
         <div class="day-intro"><div><p class="eyebrow">Выбранная дата</p><h2 id="selected-day-title">{{ selected_label }}</h2></div>
           <div class="profile-summary">{% if profile and profile.display_name %}<span>{{ profile.display_name }}</span>{% else %}<span>@{{ user.username }}</span>{% endif %}{% if age %}<small>{{ age }} лет{% if zodiac %} · {{ zodiac }}{% endif %}</small>{% endif %}</div>
         </div>
         {% include "calendar/partials/events.html" %}
-        {% include "habits/partials/list.html" %}
+        <a class="habit-shortcut" href="/habits?date={{ selected_date.isoformat() }}"><span class="habit-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Привычки и цели</strong><small>Отмечайте привычки и следите за прогрессом</small></span><span aria-hidden="true">↗</span></a>
         {% include "calendar/partials/note.html" %}
       </section>
-    </div>
-    <aside class="side-column" aria-label="Новости и ежедневные функции">
-      {% include "news/partials/list.html" %}
-      {% include "entertainment/partials/daily.html" %}
-    </aside>
+    <div class="dashboard-news">{% include "news/partials/list.html" %}</div>
+    <aside class="dashboard-entertainment" aria-label="Ежедневные функции">{% include "entertainment/partials/daily.html" %}</aside>
   </main>
   <footer class="app-footer"><span>Часовой пояс: {{ timezone_name }}</span><span>Новости приходят из RSS-лент источников.</span></footer>
 </div>

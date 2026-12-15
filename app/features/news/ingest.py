@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from html.parser import HTMLParser
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import httpx
@@ -53,6 +54,43 @@ def _clean_text(value: str, limit: int) -> str:
     text = re.sub(r"<[^>]*>", " ", value or "")
     text = unescape(re.sub(r"\s+", " ", text)).strip()
     return text[:limit]
+
+
+class _ImageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.src = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "img" and self.src is None:
+            self.src = dict(attrs).get("src")
+
+
+def _image_url(entry, article_url: str) -> str | None:
+    candidates = []
+    for key in ("media_content", "media_thumbnail", "enclosures"):
+        for item in entry.get(key, []):
+            mime = str(item.get("type", ""))
+            if key != "enclosures" or mime.startswith("image/"):
+                candidates.append(item.get("url") or item.get("href"))
+    for link in entry.get("links", []):
+        if str(link.get("type", "")).startswith("image/"):
+            candidates.append(link.get("href"))
+    parser = _ImageParser()
+    parser.feed(entry.get("summary", "") or entry.get("description", ""))
+    candidates.append(parser.src)
+    for content in entry.get("content", []):
+        parser = _ImageParser()
+        parser.feed(content.get("value", ""))
+        candidates.append(parser.src)
+    for candidate in candidates:
+        if not isinstance(candidate, str):
+            continue
+        url = urljoin(article_url, candidate.strip())
+        parts = urlsplit(url)
+        if parts.scheme in {"http", "https"} and parts.hostname and not parts.username and not parts.password and len(url) <= 2000:
+            return url
+    return None
 
 
 def _published(entry) -> datetime | None:
@@ -129,6 +167,7 @@ def refresh_source(db: Session, source: NewsSource, now_utc: datetime, force: bo
             article.publisher = source.publisher
             article.title = title
             article.summary = summary
+            article.image_url = _image_url(entry, canonical)
             article.categories = categories
             article.published_at = _published(entry)
             article.fetched_at = now_utc

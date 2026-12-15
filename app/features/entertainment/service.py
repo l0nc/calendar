@@ -7,7 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.features.entertainment.content import AFFIRMATIONS, HOROSCOPE_LINES, TAROT_CARDS
+from app.features.entertainment.content import AFFIRMATIONS, HOROSCOPE_LINES
+from app.features.entertainment.tarot_catalog import TAROT_CARDS, get_tarot_card
 from app.models.entertainment import DiceRoll, TarotDraw
 
 
@@ -29,7 +30,7 @@ def draw_tarot(db: Session, user_id: int, local_date: date) -> TarotDraw:
     existing = db.scalar(select(TarotDraw).where(TarotDraw.user_id == user_id, TarotDraw.local_date == local_date))
     if existing:
         return existing
-    card_key = secrets.choice(TAROT_CARDS)[0]
+    card_key = secrets.choice(TAROT_CARDS)["id"]
     draw = TarotDraw(user_id=user_id, local_date=local_date, card_key=card_key, drawn_at=datetime.now(timezone.utc))
     db.add(draw)
     try:
@@ -45,7 +46,7 @@ def draw_tarot(db: Session, user_id: int, local_date: date) -> TarotDraw:
 
 
 def tarot_card(card_key: str):
-    return next((card for card in TAROT_CARDS if card[0] == card_key), None)
+    return get_tarot_card(card_key)
 
 
 def roll_dice(db: Session, user_id: int, local_date: date) -> DiceRoll:

@@ -1,7 +1,11 @@
 <header class="topbar">
   <a class="wordmark" href="/calendar">Личный календарь</a>
   <nav class="primary-nav" aria-label="Основная навигация">
-    <a class="nav-link is-active" href="#calendar">Календарь</a><a class="nav-link" href="#habits">Привычки</a><a class="nav-link" href="#news">Новости</a>
+    <a class="nav-link {% if active_page|default('calendar') == 'calendar' %}is-active{% endif %}" href="/calendar?date={{ (selected_date|default(today)).isoformat() }}#calendar" {% if active_page|default('calendar') == 'calendar' %}aria-current="page"{% endif %}>Календарь</a>
+    <a class="nav-link {% if active_page|default('calendar') == 'habits' %}is-active{% endif %}" href="/habits?date={{ (selected_date|default(today)).isoformat() }}" {% if active_page|default('calendar') == 'habits' %}aria-current="page"{% endif %}>Привычки</a>
+    <a class="nav-link" href="/calendar?date={{ (selected_date|default(today)).isoformat() }}#news">Новости</a>
+    <a class="nav-link {% if active_page|default('calendar') == 'tarot' %}is-active{% endif %}" href="/tarot?day={{ (selected_date|default(today)).isoformat() }}" {% if active_page|default('calendar') == 'tarot' %}aria-current="page"{% endif %}>Таро</a>
+    <a class="nav-link {% if active_page|default('calendar') == 'dice' %}is-active{% endif %}" href="/dice?day={{ (selected_date|default(today)).isoformat() }}" {% if active_page|default('calendar') == 'dice' %}aria-current="page"{% endif %}>Кубик</a>
   </nav>
   <div class="account-actions"><a class="nav-link profile-link" href="/profile">Профиль</a>
     <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_logout }}"><button class="logout-button" type="submit">Выйти</button></form>

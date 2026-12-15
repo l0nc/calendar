@@ -1,7 +1,22 @@
 <section id="note-panel" class="note-section" aria-labelledby="note-title">
-  <div class="subsection-heading"><h3 id="note-title">Заметка дня</h3></div>
-  <form method="post" action="/notes" class="note-form" data-fragment-form data-fragment-target="note-panel"><input type="hidden" name="csrf_token" value="{{ csrf_note }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
-    <label class="visually-hidden" for="daily-note">Заметка на {{ selected_label }}</label><textarea id="daily-note" name="text" rows="3" maxlength="5000" placeholder="О чём хочется помнить?">{{ note.text if note else '' }}</textarea>
-    <button class="button button-quiet button-small" type="submit">Сохранить заметку</button>
-  </form>
+  <div class="note-trigger-row">
+    <div><h3 id="note-title">Заметка дня</h3>
+      {% if note and note.text %}<p class="note-preview">{{ note.text }}</p>{% else %}<p class="note-hint">Сохраните мысль для выбранной даты</p>{% endif %}
+    </div>
+    <button class="button button-quiet note-add-button" type="button" data-dialog-open="note-dialog">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3.5h8l4 4v9H4zM12 3.5v4h4M7 11h6M7 14h4"/></svg>
+      <span>{% if note and note.text %}Изменить заметку{% else %}Добавить заметку{% endif %}</span>
+    </button>
+  </div>
+
+  <dialog id="note-dialog" class="app-dialog" aria-labelledby="note-dialog-title" data-dialog-backdrop-close>
+    <section class="dialog-panel">
+      <header class="dialog-header"><div><p class="eyebrow">{{ selected_label }}</p><h2 id="note-dialog-title">Заметка дня</h2><p>Запишите мысль, чтобы вернуться к ней позже.</p></div><button class="dialog-close" type="button" data-dialog-close aria-label="Закрыть окно"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+      <form method="post" action="/notes" class="form-stack dialog-form note-form" data-fragment-form data-fragment-target="note-panel">
+        <input type="hidden" name="csrf_token" value="{{ csrf_note }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+        <label class="visually-hidden" for="daily-note">Заметка на {{ selected_label }}</label><textarea id="daily-note" name="text" rows="6" maxlength="5000" placeholder="О чём хочется помнить?" autofocus>{{ note.text if note else '' }}</textarea>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-dialog-close>Отмена</button><button class="button button-primary" type="submit">Сохранить заметку</button></div>
+      </form>
+    </section>
+  </dialog>
 </section>

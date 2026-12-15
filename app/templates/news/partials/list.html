@@ -4,6 +4,7 @@
     <div class="source-status {% if state and state.last_error %}has-error{% endif %}"><span class="source-status-dot"></span><span>{{ publisher }}</span>{% if state and state.last_error %}<small>{{ state.last_error }}</small>{% elif state and state.last_success_at %}<small>Обновлено {{ state.last_success_at.strftime('%d.%m %H:%M') }}</small>{% else %}<small>Ожидает загрузки</small>{% endif %}</div>{% endfor %}
   </div>
   {% if news %}<ol class="news-list">{% for item in news[:8] %}<li class="news-item">
+    {% if item.article.image_url %}<a class="news-image" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="{{ item.article.image_url }}" alt="" width="640" height="360" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></a>{% endif %}
     <div class="news-meta"><span>{{ item.article.publisher }}</span><time>{% if item.article.published_at %}{{ item.article.published_at.strftime('%d.%m · %H:%M') }}{% else %}Дата не указана{% endif %}</time></div>
     <a class="news-title" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer">{{ item.article.title }}</a>
     {% if item.article.summary %}<p class="news-summary">{{ item.article.summary }}</p>{% endif %}

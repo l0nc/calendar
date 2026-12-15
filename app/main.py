@@ -39,7 +39,7 @@ def home(request: Request, db: Session = Depends(get_db)):
 from app.features.auth.router import router as auth_router
 from app.features.calendar.router import router as calendar_router
 from app.features.dashboard.router import router as dashboard_router
-from app.features.entertainment.router import router as entertainment_router
+from app.features.entertainment.router import dice_page_router, router as entertainment_router, tarot_catalog_router
 from app.features.habits.router import router as habits_router
 from app.features.news.router import router as news_router
 from app.features.profile.router import router as profile_router
@@ -49,5 +49,7 @@ app.include_router(dashboard_router)
 app.include_router(calendar_router)
 app.include_router(habits_router)
 app.include_router(entertainment_router)
+app.include_router(dice_page_router)
+app.include_router(tarot_catalog_router)
 app.include_router(news_router)
 app.include_router(profile_router)

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ card.name }} — Колода Таро{% endblock %}
+{% block body %}
+<div class="app-shell">
+  {% include "partials/navigation.html" %}
+  <main class="tarot-page tarot-detail-page">
+    <a class="text-link tarot-back" href="/tarot?day={{ selected_date.isoformat() }}">← Ко всей колоде</a>
+    <article class="tarot-detail">
+      <figure class="tarot-detail-art">
+        <img src="{{ card.image_url }}" alt="Карта Таро «{{ card.name }}»" width="848" height="1264" fetchpriority="high">
+        <figcaption>{{ card.arcana_label }}{% if card.suit %} · {{ card.suit }}{% endif %}{% if card.element %} · стихия: {{ card.element|lower }}{% endif %}</figcaption>
+      </figure>
+      <div class="tarot-detail-copy">
+        <p class="eyebrow">{{ card.arcana_label }}</p>
+        <h1>{{ card.name }}</h1>
+        <section class="tarot-reading" aria-labelledby="upright-title">
+          <h2 id="upright-title">Прямое положение</h2>
+          <p>{{ card.upright }}</p>
+        </section>
+        <section class="tarot-reading" aria-labelledby="reversed-title">
+          <h2 id="reversed-title">Перевёрнутое положение</h2>
+          <p>{{ card.reversed }}</p>
+        </section>
+        <p class="entertainment-note">Эти трактовки — символическое развлечение, а не предсказание или руководство к действию.</p>
+        <a class="button button-quiet tarot-draw-link" href="/calendar?date={{ selected_date.isoformat() }}#entertainment">К календарю</a>
+      </div>
+    </article>
+    <footer class="tarot-credit">
+      <p>Иллюстрации: <a href="https://github.com/reginanka/tarot-cards" target="_blank" rel="noopener noreferrer">Tarot Cards WebP Collection by Gearberry</a>, лицензия <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Изображения включены в проект; трактовки переведены с украинского и адаптированы на русский.</p>
+    </footer>
+  </main>
+  <footer class="app-footer"><span>Колода хранится локально в проекте.</span><span><a href="/tarot?day={{ selected_date.isoformat() }}">Вернуться к колоде</a></span></footer>
+</div>
+{% endblock %}

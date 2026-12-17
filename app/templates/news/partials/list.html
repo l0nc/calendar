@@ -1,17 +1,54 @@
 <section id="news" class="news-panel" aria-labelledby="news-title">
-  <div class="section-heading compact-heading"><h2 id="news-title">Новости</h2><form method="post" action="/news/refresh" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_news_refresh }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="text-action" type="submit">Обновить</button></form></div>
-  <div class="source-status-list" aria-label="Состояние источников">{% for key, publisher in [('tass', 'ТАСС'), ('vedomosti', 'Ведомости')] %}{% set state = source_states.get(key) %}
-    <div class="source-status {% if state and state.last_error %}has-error{% endif %}"><span class="source-status-dot"></span><span>{{ publisher }}</span>{% if state and state.last_error %}<small>{{ state.last_error }}</small>{% elif state and state.last_success_at %}<small>Обновлено {{ state.last_success_at.strftime('%d.%m %H:%M') }}</small>{% else %}<small>Ожидает загрузки</small>{% endif %}</div>{% endfor %}
+  <header class="news-heading">
+    <div>
+      <p class="eyebrow">Важное и интересное</p>
+      <h2 id="news-title">Новости</h2>
+      <p>Свежие публикации из выбранных источников</p>
+    </div>
+    <form method="post" action="/news/refresh" data-fragment-form data-fragment-target="news">
+      <input type="hidden" name="csrf_token" value="{{ csrf_news_refresh }}">
+      <input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+      <button class="button button-quiet button-small news-refresh" type="submit"><span aria-hidden="true">↻</span> Обновить</button>
+    </form>
+  </header>
+
+  <div class="source-status-list" aria-label="Состояние источников">
+    {% for key, publisher in [('tass', 'ТАСС'), ('vedomosti', 'Ведомости')] %}{% set state = source_states.get(key) %}
+    <div class="source-status {% if state and state.last_error %}has-error{% endif %}"><span class="source-status-dot"></span><span>{{ publisher }}</span>{% if state and state.last_error %}<small>{{ state.last_error }}</small>{% elif state and state.last_success_at %}<small>Обновлено {{ state.last_success_at.strftime('%d.%m %H:%M') }}</small>{% else %}<small>Ожидает загрузки</small>{% endif %}</div>
+    {% endfor %}
   </div>
-  {% if news %}<ol class="news-list">{% for item in news[:8] %}<li class="news-item">
-    {% if item.article.image_url %}<a class="news-image" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="{{ item.article.image_url }}" alt="" width="640" height="360" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true"></a>{% endif %}
-    <div class="news-meta"><span>{{ item.article.publisher }}</span><time>{% if item.article.published_at %}{{ item.article.published_at.strftime('%d.%m · %H:%M') }}{% else %}Дата не указана{% endif %}</time></div>
-    <a class="news-title" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer">{{ item.article.title }}</a>
-    {% if item.article.summary %}<p class="news-summary">{{ item.article.summary }}</p>{% endif %}
-    {% if item.reasons %}<ul class="recommendation-reasons">{% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
-    <div class="news-feedback"><form method="post" action="/news/{{ item.article.id }}/feedback" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_feedback[item.article.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="vote" value="interested"><button class="feedback-button {% if feedback.get(item.article.id) == 'interested' %}is-selected{% endif %}" type="submit" aria-pressed="{{ 'true' if feedback.get(item.article.id) == 'interested' else 'false' }}">Интересно</button></form>
-      <form method="post" action="/news/{{ item.article.id }}/feedback" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_feedback[item.article.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="vote" value="not_interested"><button class="feedback-button {% if feedback.get(item.article.id) == 'not_interested' %}is-selected{% endif %}" type="submit" aria-pressed="{{ 'true' if feedback.get(item.article.id) == 'not_interested' else 'false' }}">Не интересно</button></form></div>
-  </li>{% endfor %}</ol>
+
+  {% if news %}
+  <ol class="news-list">
+    {% for item in news[:8] %}
+    <li class="news-item">
+      {% if item.article.image_url %}
+      <a class="news-image" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+        <img src="{{ item.article.image_url }}" alt="" width="640" height="360" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.hidden=true;this.parentElement.nextElementSibling.hidden=false">
+        <span class="news-image-label">{{ item.article.publisher }}</span>
+      </a>
+      {% endif %}
+      <div class="news-image news-image-placeholder" {% if item.article.image_url %}hidden{% endif %} aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><rect x="12" y="13" width="40" height="38" rx="5" stroke="currentColor" stroke-width="1.7"/><path d="M21 24h22M21 31h9m5 0h8M21 38h22M21 45h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="45" cy="31" r="2" fill="currentColor"/></svg>
+        <span class="news-placeholder-caption">Коротко о важном</span>
+        <span class="news-image-label">{{ item.article.publisher }}</span>
+      </div>
+
+      <div class="news-card-body">
+        <div class="news-meta"><span>{{ item.article.publisher }}</span><time>{% if item.article.published_at %}{{ item.article.published_at.strftime('%d.%m · %H:%M') }}{% else %}Дата не указана{% endif %}</time></div>
+        <a class="news-title" href="{{ item.article.canonical_url }}" target="_blank" rel="noopener noreferrer">{{ item.article.title }}</a>
+        {% if item.article.summary %}<p class="news-summary">{{ item.article.summary }}</p>{% endif %}
+        {% if item.reasons %}<ul class="recommendation-reasons">{% for reason in item.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>{% endif %}
+        <div class="news-feedback">
+          <form method="post" action="/news/{{ item.article.id }}/feedback" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_feedback[item.article.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="vote" value="interested"><button class="feedback-button {% if feedback.get(item.article.id) == 'interested' %}is-selected{% endif %}" type="submit" aria-pressed="{{ 'true' if feedback.get(item.article.id) == 'interested' else 'false' }}">Интересно</button></form>
+          <form method="post" action="/news/{{ item.article.id }}/feedback" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_feedback[item.article.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="vote" value="not_interested"><button class="feedback-button {% if feedback.get(item.article.id) == 'not_interested' %}is-selected{% endif %}" type="submit" aria-pressed="{{ 'true' if feedback.get(item.article.id) == 'not_interested' else 'false' }}">Не интересно</button></form>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
   <details class="adaptation-details"><summary>Как формируется порядок</summary><p>Учитываются ваши интересы, свежесть и реакции на похожие публикации. Отметок: {{ positive_count }} «интересно», {{ negative_count }} «не интересно».</p><form method="post" action="/news/reset-adaptation" data-confirm="Удалить все ваши реакции на новости?" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_news_reset }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="text-action" type="submit">Сбросить адаптацию</button></form></details>
-  {% else %}<div class="empty-state"><p>Пока нет полученных публикаций.</p><p class="muted-copy">Источники могут быть недоступны. Подборка не заменяется вымышленными новостями.</p><form method="post" action="/news/refresh" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_news_refresh }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="button button-quiet button-small" type="submit">Повторить загрузку</button></form></div>{% endif %}
+  {% else %}
+  <div class="empty-state"><p>Пока нет полученных публикаций.</p><p class="muted-copy">Источники могут быть недоступны. Подборка не заменяется вымышленными новостями.</p><form method="post" action="/news/refresh" data-fragment-form data-fragment-target="news"><input type="hidden" name="csrf_token" value="{{ csrf_news_refresh }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="button button-quiet button-small" type="submit">Повторить загрузку</button></form></div>
+  {% endif %}
 </section>

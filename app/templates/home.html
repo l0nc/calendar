@@ -1,20 +1,49 @@
 {% extends "base.html" %}
 {% block title %}Личный календарь — планы на каждый день{% endblock %}
 {% block body %}
-<main class="welcome-shell">
+<main class="welcome-shell welcome-page">
   <header class="welcome-header">
     <a class="wordmark" href="/">Личный календарь</a>
     <a class="text-link" href="/login">Войти</a>
   </header>
-  <section class="welcome-copy">
-    <p class="eyebrow">Ваше пространство для планов</p>
-    <h1>День начинается<br><span>с ясного плана.</span></h1>
-    <p class="lede">События, привычки и заметки в одном календаре. Новости и ежедневные развлечения — рядом, когда они нужны.</p>
-    <div class="welcome-actions">
-      <a class="button button-primary" href="/register">Создать аккаунт</a>
-      <a class="button button-quiet" href="/login">У меня уже есть аккаунт</a>
+
+  <section class="welcome-hero" aria-labelledby="welcome-title">
+    <div class="welcome-copy">
+      <p class="eyebrow">Ваше пространство для планов</p>
+      <h1 id="welcome-title">День начинается<br><span>с ясного плана.</span></h1>
+      <p class="lede">События, привычки и заметки в одном календаре. Новости и ежедневные развлечения — рядом, когда они нужны.</p>
+      <p class="guest-session-note">Начните без регистрации. Демо-сессия сохранит ваш прогресс в этом браузере на 14 дней.</p>
+      {% if guest_error %}<p class="form-alert" role="alert">{{ guest_error }}</p>{% endif %}
+      <div class="welcome-actions">
+        <form method="post" action="/guest/start" class="welcome-guest-form">
+          <input type="hidden" name="csrf_token" value="{{ guest_csrf_token }}">
+          <button class="button button-primary" type="submit">Попробовать без регистрации</button>
+        </form>
+        <a class="button button-quiet" href="/register">Создать аккаунт</a>
+        <a class="welcome-login-link" href="/login">У меня уже есть аккаунт</a>
+      </div>
+    </div>
+    <div class="welcome-hero-art" aria-hidden="true">
+      <img src="{{ url_for('static', path='/images/planner-hero.png') }}" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">
+      <span class="hero-art-note">Всё важное — на своём месте</span>
     </div>
   </section>
-  <footer class="welcome-footer">Ваш календарь остаётся вашим. Данные разделены между аккаунтами.</footer>
+
+  <section class="welcome-features" aria-label="Возможности календаря">
+    <article class="welcome-feature welcome-feature-calendar">
+      <div class="welcome-feature-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/planner-hero.png') }}" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
+      <div><h2>Планы на день</h2><p>События, встречи и заметки в календаре.</p></div>
+    </article>
+    <article class="welcome-feature welcome-feature-habits">
+      <div class="welcome-feature-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/habits-growth.png') }}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></div>
+      <div><h2>Привычки и цели</h2><p>Отмечайте маленькие шаги и замечайте прогресс.</p></div>
+    </article>
+    <article class="welcome-feature welcome-feature-daily">
+      <div class="welcome-feature-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/daily-inspiration.png') }}" alt="" width="1536" height="1024" loading="lazy" decoding="async"></div>
+      <div><h2>Небольшая пауза</h2><p>Карта дня и кубик — для лёгкого настроения.</p></div>
+    </article>
+  </section>
+
+  <footer class="welcome-footer">Для демо нужны cookies, чтобы запоминать вашу сессию. Данные каждого посетителя хранятся отдельно.</footer>
 </main>
 {% endblock %}

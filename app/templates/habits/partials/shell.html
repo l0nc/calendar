@@ -1,0 +1,109 @@
+<div class="app-shell" id="habits-content">
+  {% include "partials/navigation.html" %}
+  <main class="habits-page">
+    <header class="habits-hero">
+      <div>
+        <h1>Ваши привычки.<br><span>Ваши цели.</span></h1>
+        <p>Добавьте то, что хотите делать регулярно, или цель, к которой хотите прийти. Следующий шаг уже можно отметить сегодня.</p>
+      </div>
+      <div class="habits-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/habit-journey.png') }}" alt="" width="900" height="600"></div>
+    </header>
+    {% if page_error or error %}<p class="form-alert" role="alert">{{ page_error or error }}</p>{% endif %}
+
+    <section class="creation-section" aria-labelledby="creation-title">
+      <div class="creation-heading"><h2 id="creation-title">С чего начнём?</h2><p>Выберите, что хотите добавить</p></div>
+      <div class="creation-actions">
+        <button class="creation-action habit-action" type="button" data-dialog-open="new-habit-dialog">
+          <span class="creation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          <span class="creation-action-copy"><strong>Добавить привычку</strong><small>Небольшое действие на каждый день</small></span><span class="creation-action-plus" aria-hidden="true">+</span>
+        </button>
+        <button class="creation-action goal-action" type="button" data-dialog-open="new-goal-dialog">
+          <span class="creation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 20V5.5C5 4.7 5.7 4 6.5 4H19v11H6.5c-.8 0-1.5.7-1.5 1.5S5.7 18 6.5 18H19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 8h6m-6 3h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+          <span class="creation-action-copy"><strong>Добавить цель</strong><small>Большой результат по шагам</small></span><span class="creation-action-plus" aria-hidden="true">+</span>
+        </button>
+      </div>
+
+      <dialog id="new-habit-dialog" class="app-dialog" aria-labelledby="new-habit-title" data-dialog-backdrop-close>
+        <section class="dialog-panel creation-dialog-panel">
+          <header class="dialog-header"><div><span class="creation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg></span><p class="eyebrow">Новый ритм</p><h2 id="new-habit-title">Добавить привычку</h2><p>Регулярные маленькие действия складываются в результат.</p></div><button class="dialog-close" type="button" data-dialog-close aria-label="Закрыть окно"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+          <form class="form-stack dialog-form" method="post" action="/habits" data-fragment-form data-fragment-target="habits-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_habit_create }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="return_to" value="habits">
+            <label for="new-habit-title-field">Что хотите делать чаще?</label><input id="new-habit-title-field" name="title" maxlength="100" required placeholder="Например, читать 20 минут" autofocus>
+            <label for="new-habit-description">Подсказка для себя <span>необязательно</span></label><input id="new-habit-description" name="description" maxlength="1000" placeholder="Перед сном, после завтрака…">
+            <div class="dialog-actions"><button class="button button-quiet" type="button" data-dialog-close>Отмена</button><button class="button button-primary" type="submit">Сохранить привычку</button></div>
+          </form>
+        </section>
+      </dialog>
+
+      <dialog id="new-goal-dialog" class="app-dialog" aria-labelledby="new-goal-title" data-dialog-backdrop-close>
+        <section class="dialog-panel creation-dialog-panel goal-dialog-panel">
+          <header class="dialog-header"><div><span class="creation-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 20V5.5C5 4.7 5.7 4 6.5 4H19v11H6.5c-.8 0-1.5.7-1.5 1.5S5.7 18 6.5 18H19" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 8h6m-6 3h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><p class="eyebrow">Следующий ориентир</p><h2 id="new-goal-title">Добавить цель</h2><p>Разбейте желаемый результат на понятные шаги.</p></div><button class="dialog-close" type="button" data-dialog-close aria-label="Закрыть окно"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button></header>
+          <form class="form-stack dialog-form" method="post" action="/habits/goals" data-fragment-form data-fragment-target="habits-content">
+            <input type="hidden" name="csrf_token" value="{{ goal_create_token }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+            <label for="new-goal-title-field">К чему хотите прийти?</label><input id="new-goal-title-field" name="title" maxlength="120" required placeholder="Например, прочитать 5 книг" autofocus>
+            <label for="new-goal-target">Сколько шагов до цели?</label><input id="new-goal-target" type="number" name="target" min="1" max="10000" value="5" required>
+            <div class="dialog-actions"><button class="button button-quiet" type="button" data-dialog-close>Отмена</button><button class="button button-primary" type="submit">Сохранить цель</button></div>
+          </form>
+        </section>
+      </dialog>
+    </section>
+
+    <section class="habits-dashboard-grid" aria-label="Привычки, цели и статистика">
+      <section id="habit-list" class="habit-work-list habits-grid-card" aria-labelledby="habit-list-title">
+        <div class="workspace-heading"><div><h2 id="habit-list-title">Ваши привычки</h2><p>Отметьте выполненное за день</p></div><a class="text-link" href="/calendar?date={{ selected_date.isoformat() }}">К календарю</a></div>
+        {% if habits %}<ul class="habit-large-list">{% for habit in habits %}<li class="habit-large-row"><form method="post" action="/habits/{{ habit.id }}/completion" data-fragment-form data-fragment-target="habits-content"><input type="hidden" name="csrf_token" value="{{ csrf_habit_completion[habit.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="return_to" value="habits">{% if not habit_status.get(habit.id) %}<input type="hidden" name="is_done" value="on">{% endif %}<button class="habit-check {% if habit_status.get(habit.id) %}completed{% endif %}" type="submit" aria-label="{% if habit_status.get(habit.id) %}Снять отметку{% else %}Отметить выполненной{% endif %}: {{ habit.title }}" aria-pressed="{{ 'true' if habit_status.get(habit.id) else 'false' }}">{% if habit_status.get(habit.id) %}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>{% endif %}</button></form><div><strong>{{ habit.title }}</strong><p>{{ habit_week_counts.get(habit.id, 0) }} из 7 дней за неделю</p>{% if habit.description %}<p>{{ habit.description }}</p>{% endif %}</div><details class="habit-actions"><summary aria-label="Действия с привычкой {{ habit.title }}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="10" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="16" cy="10" r="1"/></svg></summary><form method="post" action="/habits/{{ habit.id }}/edit" class="form-stack" data-fragment-form data-fragment-target="habits-content"><input type="hidden" name="csrf_token" value="{{ csrf_habit_edit[habit.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="return_to" value="habits"><label>Название<input name="title" value="{{ habit.title }}" required maxlength="100"></label><label>Описание<input name="description" value="{{ habit.description }}" maxlength="1000"></label><button class="button button-quiet button-small" type="submit">Сохранить</button></form><form method="post" action="/habits/{{ habit.id }}/archive" data-fragment-form data-fragment-target="habits-content" data-confirm="Перенести привычку в архив? История отметок сохранится."><input type="hidden" name="csrf_token" value="{{ csrf_habit_archive[habit.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><input type="hidden" name="return_to" value="habits"><button class="text-action" type="submit">В архив</button></form></details></li>{% endfor %}</ul>{% else %}<p class="empty-copy">Список пока пуст. Нажмите «Добавить привычку» выше, чтобы создать первую.</p>{% endif %}
+      </section>
+
+      <section id="goals" class="goals-list habits-grid-card" aria-labelledby="goal-list-title">
+        <div class="workspace-heading"><div><h2 id="goal-list-title">Ваши цели</h2><p>Каждое нажатие «+» приближает результат</p></div><span class="goal-total">{{ completed_goals }} завершено</span></div>
+        {% if goals %}<ul class="goal-rows">{% for goal in goals %}<li class="goal-row"><div class="goal-title"><strong>{{ goal.title }}</strong><span>{{ goal.progress }} / {{ goal.target }}</span></div><progress value="{{ goal.progress }}" max="{{ goal.target }}" aria-label="Прогресс цели {{ goal.title }}"></progress><form method="post" action="/habits/goals/{{ goal.id }}" data-fragment-form data-fragment-target="habits-content"><input type="hidden" name="csrf_token" value="{{ goal_tokens[goal.id] }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="goal-step" type="submit" name="action" value="subtract" aria-label="Уменьшить прогресс {{ goal.title }}" {% if goal.progress == 0 %}disabled{% endif %}>−</button><button class="goal-step" type="submit" name="action" value="add" aria-label="Добавить шаг к цели {{ goal.title }}" {% if goal.progress == goal.target %}disabled{% endif %}>+</button>{% if goal.progress == goal.target %}<span class="goal-complete">Цель достигнута</span>{% endif %}<button class="goal-delete" type="submit" name="action" value="delete" data-confirm="Удалить эту цель?">Удалить</button></form></li>{% endfor %}</ul>{% else %}<p class="empty-copy">Список пока пуст. Нажмите «Добавить цель» выше, чтобы создать первый ориентир.</p>{% endif %}
+      </section>
+
+      <section class="stats-grid-card day-stat-card" aria-labelledby="today-stat-title">
+        <div class="stats-card-heading"><div><p class="eyebrow">{{ selected_label }}</p><h2 id="today-stat-title">За день</h2></div><div class="progress-ring" role="img" aria-label="{% if habits %}За день выполнено {{ done_today }} из {{ habits|length }} привычек, {{ day_progress }} процентов{% else %}Нет привычек для отслеживания{% endif %}" style="--ring-value: {{ day_progress }}%"><span aria-hidden="true">{{ day_progress }}%</span></div></div>
+        <div class="stats-card-value"><strong>{{ done_today }}{% if habits %}<span> / {{ habits|length }}</span>{% endif %}</strong><p>привычек выполнено</p></div>
+        <form class="habit-date" method="get" action="/habits"><label for="habit-date">Выбранный день</label><div><input id="habit-date" type="date" name="date" value="{{ selected_date.isoformat() }}" min="1900-01-01" max="2200-12-31"><button class="button button-quiet button-small" type="submit">Показать</button></div></form>
+        {% if not habits %}<p class="stats-empty">Добавьте привычку, чтобы начать отмечать дни.</p>{% endif %}
+      </section>
+
+      <section class="stats-grid-card week-stat-card" aria-labelledby="week-stat-title">
+        <div class="stats-card-heading"><div><p class="eyebrow">Последние 7 дней</p><h2 id="week-stat-title">За неделю</h2></div><div class="progress-ring" role="img" aria-label="{% if week_target %}За неделю выполнено {{ week_done }} из {{ week_target }} возможных отметок, {{ week_progress }} процентов{% else %}Нет привычек для отслеживания{% endif %}" style="--ring-value: {{ week_progress }}%"><span aria-hidden="true">{{ week_progress }}%</span></div></div>
+        <div class="stats-card-value"><strong>{{ week_done }}{% if week_target %}<span> / {{ week_target }}</span>{% endif %}</strong><p>отметок выполнено</p></div>
+        {% if not habits %}<p class="stats-empty">Добавьте привычку, чтобы собрать недельную статистику.</p>{% else %}<p class="stats-caption">Выполнения активных привычек за 7 дней до выбранной даты</p>{% endif %}
+      </section>
+    </section>
+
+    <section class="progress-hub" aria-labelledby="progress-hub-title">
+      <header class="progress-hub-heading">
+        <p class="eyebrow">Обзор результатов</p>
+        <h2 id="progress-hub-title">Ваш прогресс</h2>
+        <p>Здесь собраны активность за неделю, игровой уровень и достижения.</p>
+      </header>
+
+      <section class="journey-section progress-hub-section" aria-labelledby="journey-title">
+        <div class="journey-heading"><div><h3 id="journey-title">Активность за неделю</h3><p>Сколько привычек вы отметили в каждый день недели</p></div></div>
+        {% set week_max = week|map(attribute='count')|max %}
+        <div class="journey-chart" role="img" aria-label="Число выполненных привычек по дням, неделя к {{ selected_date.strftime('%d.%m.%Y') }}">
+          {% for day in week %}<div class="journey-bar-group" aria-hidden="true"><span class="journey-bar-value">{{ day.count }}</span><div class="journey-bar-track"><span class="journey-bar {% if day.count %}has-progress{% endif %}" style="--bar-height: {{ (day.count / week_max * 100)|round if week_max else 0 }}%"></span></div><span class="journey-bar-label">{{ day.label }}</span><span class="journey-bar-date">{{ day.date.day }}</span></div>{% endfor %}
+        </div>
+      </section>
+
+      <section class="gamification-progress progress-hub-section" aria-labelledby="game-progress-title">
+        <div class="game-progress-heading"><div><h3 id="game-progress-title">Игровой уровень</h3><p>Выполняйте привычки и достигайте целей, чтобы получать очки.</p></div><p class="points-explainer">10 очков за выполненную привычку · 50 за завершённую цель</p></div>
+        <div class="game-progress-stats"><div><span>Текущий уровень</span><strong>{{ level }}</strong></div><div><span>До следующего уровня</span><strong>{{ 100 - level_progress }} очков</strong></div><div><span>Серия дней</span><strong>{{ streak }}</strong></div></div>
+        <progress class="level-progress" value="{{ level_progress }}" max="100" aria-label="Прогресс уровня {{ level }}: {{ level_progress }} из 100 очков"></progress>
+        <p class="level-progress-caption">{{ level_progress }} из 100 очков до следующего уровня</p>
+      </section>
+
+      <section class="milestones progress-hub-section" aria-labelledby="milestones-title">
+        <div class="milestones-heading"><h3 id="milestones-title">Достижения</h3><p>Синим отмечены уже полученные награды.</p></div>
+        <ul class="milestone-list">
+          <li class="milestone {% if completion_count %}earned{% endif %}"><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><strong>Первый шаг</strong><small>Выполнить привычку</small><span class="milestone-status">{% if completion_count %}Получено{% else %}Впереди{% endif %}</span></li>
+          <li class="milestone {% if streak >= 7 %}earned{% endif %}"><span class="milestone-number" aria-hidden="true">7</span><strong>Ритм недели</strong><small>7 дней подряд</small><span class="milestone-status">{% if streak >= 7 %}Получено{% else %}Впереди{% endif %}</span></li>
+          <li class="milestone {% if completed_goals %}earned{% endif %}"><span aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2"/></svg></span><strong>Цель достигнута</strong><small>Завершить цель</small><span class="milestone-status">{% if completed_goals %}Получено{% else %}Впереди{% endif %}</span></li>
+        </ul>
+      </section>
+    </section>
+  </main>
+  <footer class="app-footer"><span>Часовой пояс: {{ timezone_name }}</span><span>Ваш прогресс сохраняется в календаре.</span></footer>
+</div>

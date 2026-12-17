@@ -1,6 +1,17 @@
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
 
+  const tarotCard = event.target.closest("[data-tarot-card]");
+  if (tarotCard instanceof HTMLButtonElement) {
+    const showBack = tarotCard.getAttribute("aria-pressed") !== "true";
+    tarotCard.setAttribute("aria-pressed", String(showBack));
+    const hint = tarotCard.parentElement?.querySelector("[data-tarot-card-hint]");
+    if (hint) hint.textContent = showBack
+      ? "Нажмите, чтобы увидеть карту"
+      : "Нажмите на карту, чтобы перевернуть";
+    return;
+  }
+
   const openButton = event.target.closest("[data-dialog-open]");
   if (openButton) {
     const dialog = document.getElementById(openButton.dataset.dialogOpen);
@@ -24,7 +35,7 @@ document.addEventListener("click", (event) => {
   }
 });
 
-document.addEventListener("submit", (event) => {
+document.addEventListener("submit", async (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement)) return;
 
@@ -46,6 +57,7 @@ document.addEventListener("submit", (event) => {
     return;
   }
 
+  const submitterLabel = submitter?.textContent;
   if (submitter) {
     submitter.disabled = true;
     submitter.setAttribute("aria-busy", "true");
@@ -54,13 +66,22 @@ document.addEventListener("submit", (event) => {
   target.setAttribute("aria-busy", "true");
   if (status) status.textContent = "Обновляем данные…";
 
-  fetch(form.action, {
-    method: "POST",
-    body: new FormData(form),
-    headers: { "X-Fragment-Request": "true", Accept: "text/html" },
-  }).then(async (response) => {
-    if (!response.ok || response.headers.get("X-Fragment-Response") !== "true") {
+  const formData = new FormData(form);
+  if (submitter?.name) formData.set(submitter.name, submitter.value);
+
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: formData,
+      headers: { "X-Fragment-Request": "true", "X-Fragment-Target": targetId, Accept: "text/html" },
+    });
+
+    if (response.redirected) {
       window.location.assign(response.url);
+      return;
+    }
+    if (response.headers.get("X-Fragment-Response") !== "true") {
+      if (status) status.textContent = "Не удалось обновить блок. Проверьте соединение и попробуйте ещё раз.";
       return;
     }
 
@@ -68,13 +89,15 @@ document.addEventListener("submit", (event) => {
     template.innerHTML = (await response.text()).trim();
     const replacement = template.content.firstElementChild;
     if (!(replacement instanceof HTMLElement) || replacement.id !== targetId) {
-      window.location.reload();
+      if (status) status.textContent = "Получен некорректный ответ. Попробуйте ещё раз.";
       return;
     }
 
     target.querySelector("dialog[open]")?.close();
+    document.querySelectorAll(".form-alert, .notice-banner").forEach((message) => {
+      if (!target.contains(message)) message.remove();
+    });
     target.replaceWith(replacement);
-    document.querySelectorAll(".form-alert, .notice-banner").forEach((message) => message.remove());
     const currentUrl = new URL(window.location.href);
     const hadMessage = currentUrl.searchParams.has("notice") || currentUrl.searchParams.has("error");
     currentUrl.searchParams.delete("notice");
@@ -85,8 +108,14 @@ document.addEventListener("submit", (event) => {
       status.textContent = notice ? decodeURIComponent(notice) : "Изменения сохранены.";
       status.focus({ preventScroll: true });
     }
-  }).catch(() => {
-    if (status) status.textContent = "Не удалось обновить блок. Загружаем страницу…";
-    window.location.reload();
-  });
+  } catch {
+    if (status) status.textContent = "Не удалось сохранить изменение. Проверьте соединение и попробуйте ещё раз.";
+  } finally {
+    if (target.isConnected) target.removeAttribute("aria-busy");
+    if (submitter?.isConnected) {
+      submitter.disabled = false;
+      submitter.removeAttribute("aria-busy");
+      if (form.action.endsWith("/news/refresh") && submitterLabel) submitter.textContent = submitterLabel;
+    }
+  }
 });

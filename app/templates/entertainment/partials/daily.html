@@ -1,10 +1,57 @@
-<section id="entertainment" class="entertainment-panel" aria-labelledby="entertainment-title">
-  <div class="section-heading compact-heading"><div><p class="eyebrow">Развлекательное</p><h2 id="entertainment-title">На каждый день</h2></div></div>
-  <div class="daily-copy"><p class="daily-caption">Небольшой ориентир</p><p class="horoscope-text">{{ daily.horoscope }}</p><p class="affirmation-text">«{{ daily.affirmation }}»</p></div>
-  <div class="entertainment-actions">{% if tarot %}<article class="tarot-result"><a class="tarot-result-image" href="/tarot/{{ tarot.id }}?day={{ selected_date.isoformat() }}" aria-label="Подробнее о карте {{ tarot.name }}"><img src="{{ tarot.image_url }}" alt="Изображение карты «{{ tarot.name }}»" width="848" height="1264" loading="lazy"></a><div><small>Карта дня</small><h3><a href="/tarot/{{ tarot.id }}?day={{ selected_date.isoformat() }}">{{ tarot.name }}</a></h3><p>{{ tarot.upright }}</p><a class="tarot-more-link" href="/tarot/{{ tarot.id }}?day={{ selected_date.isoformat() }}">Полное описание карты</a></div></article>{% else %}
-    <form method="post" action="/entertainment/tarot" data-fragment-form data-fragment-target="entertainment"><input type="hidden" name="csrf_token" value="{{ csrf_tarot }}"><input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}"><button class="button button-primary full-button" type="submit">Вытянуть карту Таро</button></form>{% endif %}
-    <a class="button button-quiet full-button" href="/dice?day={{ selected_date.isoformat() }}">Открыть кубик</a>
+<section id="entertainment" class="entertainment-panel daily-tarot-panel" aria-labelledby="entertainment-title">
+  <header class="daily-tarot-heading">
+    <div>
+      <p class="eyebrow">На каждый день</p>
+      <h2 id="entertainment-title">Карта Таро дня</h2>
+      <p>Символический ориентир для выбранной даты</p>
+    </div>
+  </header>
+
+  {% if tarot %}
+  <article class="daily-tarot-feature">
+    <div class="daily-tarot-visual">
+      <button class="daily-tarot-image" type="button" data-tarot-card aria-pressed="false" aria-label="Перевернуть карту Таро «{{ tarot.name }}»">
+        <span class="daily-tarot-card-inner">
+          <span class="daily-tarot-card-face daily-tarot-card-front">
+            <img src="{{ tarot.image_url }}" alt="" width="848" height="1264" loading="lazy" decoding="async">
+          </span>
+          <span class="daily-tarot-card-face daily-tarot-card-back" aria-hidden="true">
+            <img src="{{ url_for('static', path='/images/tarot/card-back.webp') }}" alt="" width="848" height="1264" loading="lazy" decoding="async">
+          </span>
+        </span>
+      </button>
+      <span class="daily-tarot-card-hint" data-tarot-card-hint>Нажмите на карту, чтобы перевернуть</span>
+    </div>
+    <div class="daily-tarot-content">
+      <p class="eyebrow">Аркан дня</p>
+      <h3><a href="/tarot/{{ tarot.id }}?day={{ selected_date.isoformat() }}">{{ tarot.name }}</a></h3>
+      <p class="daily-tarot-meaning">{{ tarot.upright }}</p>
+      <a class="daily-tarot-more" href="/tarot/{{ tarot.id }}?day={{ selected_date.isoformat() }}">Читать полное толкование <span aria-hidden="true">↗</span></a>
+      <div class="daily-reflection">
+        <p class="daily-caption">Подсказка на день</p>
+        <p class="horoscope-text">{{ daily.horoscope }}</p>
+        <blockquote class="affirmation-text">«{{ daily.affirmation }}»</blockquote>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="daily-tarot-empty">
+    <div class="daily-tarot-empty-art" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none"><rect x="16" y="8" width="32" height="48" rx="5" transform="rotate(8 16 8)" stroke="currentColor" stroke-width="1.7"/><path d="M31 19v13m-6.5-6.5h13M24 42c2.4-3 5.1-4.5 8-4.5s5.6 1.5 8 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="32" cy="26" r="2" fill="currentColor"/></svg>
+    </div>
+    <div>
+      <p class="eyebrow">Небольшой ориентир</p>
+      <h3>Вытяните карту дня</h3>
+      <p>Откройте символическое толкование и сохраните его для выбранной даты.</p>
+      <form method="post" action="/entertainment/tarot" data-fragment-form data-fragment-target="entertainment">
+        <input type="hidden" name="csrf_token" value="{{ csrf_tarot }}">
+        <input type="hidden" name="local_date" value="{{ selected_date.isoformat() }}">
+        <button class="button button-primary" type="submit">Вытянуть карту</button>
+      </form>
+    </div>
   </div>
-  {% if dice %}<div class="dice-history" aria-live="polite"><p>Результаты за день</p><ol>{% for roll in dice %}<li aria-label="Результат {{ roll.value }}">{{ roll.value }}</li>{% endfor %}</ol></div>{% endif %}
-  <p class="entertainment-note">Гороскоп, карта и установка — только для развлечения.</p>
+  {% endif %}
+
+  <div class="daily-tarot-actions"><a class="button button-quiet" href="/dice?day={{ selected_date.isoformat() }}">Бросить кубик <span aria-hidden="true">↗</span></a></div>
+  <p class="entertainment-note">Карта и подсказка созданы для размышления и развлечения.</p>
 </section>

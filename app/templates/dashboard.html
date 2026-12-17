@@ -6,8 +6,12 @@
   <main class="dashboard-grid">
     <div id="interaction-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
     <header class="dashboard-intro">
-      <h1>Ваш <span>календарь</span></h1>
-      <p>Планы, привычки и всё важное для каждого дня.</p>
+      <div class="dashboard-intro-copy">
+        <p class="eyebrow">Ваше пространство для планов</p>
+        <h1>Ваш <span>календарь</span></h1>
+        <p>Планы, привычки и всё важное для каждого дня.</p>
+      </div>
+      <div class="dashboard-intro-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/planner-hero.png') }}" alt="" width="1536" height="1024" loading="eager" fetchpriority="high" decoding="async"></div>
     </header>
     <div class="main-column">
       {% if notice %}<p class="notice-banner" role="status">{{ notice }}</p>{% endif %}
@@ -39,7 +43,7 @@
           <div class="profile-summary">{% if profile and profile.display_name %}<span>{{ profile.display_name }}</span>{% else %}<span>@{{ user.username }}</span>{% endif %}{% if age %}<small>{{ age }} лет{% if zodiac %} · {{ zodiac }}{% endif %}</small>{% endif %}</div>
         </div>
         {% include "calendar/partials/events.html" %}
-        <a class="habit-shortcut" href="/habits?date={{ selected_date.isoformat() }}"><span class="habit-shortcut-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Привычки и цели</strong><small>Отмечайте привычки и следите за прогрессом</small></span><span aria-hidden="true">↗</span></a>
+        <a class="habit-shortcut" href="/habits?date={{ selected_date.isoformat() }}"><span class="habit-shortcut-art" aria-hidden="true"><img src="{{ url_for('static', path='/images/habits-growth.png') }}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span><span><strong>Привычки и цели</strong><small>Отмечайте привычки и следите за прогрессом</small></span><span class="habit-shortcut-arrow" aria-hidden="true">↗</span></a>
         {% include "calendar/partials/note.html" %}
       </section>
     <div class="dashboard-news">{% include "news/partials/list.html" %}</div>

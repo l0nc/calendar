@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.core.csrf import make_token
 from app.core.config import get_settings
 from app.core.security import get_current_user
 from app.db.session import get_db
@@ -33,7 +34,10 @@ async def unexpected_error(request: Request, _exception: Exception):
 def home(request: Request, db: Session = Depends(get_db)):
     if get_current_user(request, db):
         return RedirectResponse("/calendar", status_code=303)
-    return templates.TemplateResponse(request, "home.html", {})
+    return templates.TemplateResponse(request, "home.html", {
+        "guest_csrf_token": make_token("guest-start", None, request.session),
+        "guest_error": None,
+    })
 
 
 from app.features.auth.router import router as auth_router
